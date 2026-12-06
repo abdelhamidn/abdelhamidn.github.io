@@ -47,7 +47,6 @@
     scrollDown();
     return d;
   }
-  const blank = () => line();
   const scrollDown = () => { $term.scrollTop = $term.scrollHeight; };
 
   // ---- content ------------------------------------------------------------
@@ -505,7 +504,8 @@
   const COMMANDS = {
     help() {
       line(`<span class="out-white">available commands:</span>`);
-      HELP.forEach(([c, d]) => line(`  ${cmd(c)}${" ".repeat(Math.max(1, 15 - c.length))}${dim(esc(d))}`));
+      // grid rows: descriptions wrap in their own column on narrow screens, and the whole row is a tap target
+      HELP.forEach(([c, d]) => line(`<div class="help-row" data-cmd="${c}"><span class="out-cmd">${c}</span>${dim(esc(d))}</div>`));
     },
     whoami() {
       WHOAMI.forEach(([cls, text]) => line(`<span class="${cls}">${esc(text)}</span>`));
@@ -573,6 +573,7 @@
     async contributions() {
       const d = await getData();
       if (!d) return noData();
+      lineNode(statCards());
       line(dim(`${d.total.toLocaleString()} contributions · ${d.range.start} → ${d.range.end}`));
       const { box, scroller } = buildHeatmap(d);
       lineNode(box);
@@ -731,12 +732,7 @@
 
   // ---- boot ---------------------------------------------------------------
   function boot() {
-    line(`<span class="out-green">connected to github.com/${USER}</span>`);
     line(dim(`type '${cmd("help")}' to see available commands`));
-    blank();
-    lineNode(statCards());
-    blank();
-    run("whoami", false);
     mountPanels();
     sync();
     $in.focus({ preventScroll: true });

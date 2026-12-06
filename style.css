@@ -28,8 +28,11 @@ a:hover, a:focus-visible { text-decoration: underline; }
 .dot { width: 11px; height: 11px; border-radius: 50%; }
 .titlebar .label { position: absolute; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 12px; pointer-events: none; }
 
-.term { padding: 16px; min-height: 360px; max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; font-size: 13.5px; line-height: 1.55; scrollbar-color: var(--frame) transparent; }
+/* the prompt follows the output like a real terminal; the empty space sits below it */
+main.window { display: flex; flex-direction: column; min-height: clamp(260px, 50vh, 420px); }
+.term { padding: 16px 16px 8px; max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; font-size: 13.5px; line-height: 1.55; scrollbar-color: var(--frame) transparent; }
 @supports (height: 1dvh) { .term { max-height: 60dvh; } }
+.term:empty { padding-bottom: 0; }
 .line { white-space: pre-wrap; word-break: break-word; }
 .prompt-line { display: flex; gap: 8px; margin-top: 8px; }
 .term > .prompt-line:first-child { margin-top: 0; }
@@ -43,7 +46,10 @@ a:hover, a:focus-visible { text-decoration: underline; }
 .out-yellow { color: var(--yellow); }
 .out-red { color: var(--red); }
 [data-cmd] { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.out-cmd[data-cmd]:hover { text-decoration: underline; }
+.out-cmd[data-cmd]:hover, .help-row:hover .out-cmd { text-decoration: underline; }
+.help-row { display: grid; grid-template-columns: 14ch 1fr; column-gap: 1ch; padding-left: 2ch; white-space: normal; }
+@media (hover: none) { .help-row { padding-top: 3px; padding-bottom: 3px; } }
+@media (max-width: 360px) { .help-row { padding-left: 0; } }
 
 /* key/value + timeline rows */
 .kv, .xp { display: grid; white-space: normal; word-break: break-word; }
@@ -116,5 +122,5 @@ body.matrix #matrixCanvas { display: block; }
 body.matrix .window { background: rgba(13, 17, 23, .82); }
 body.matrix .titlebar { background: rgba(22, 27, 34, .92); }
 
-@media (max-width: 520px) { .term, .inputRow { font-size: 12.5px; } }
+@media (max-width: 520px) { .term, .inputRow { font-size: 12.5px; } main.window { min-height: clamp(220px, 36vh, 340px); } }
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } .cell { transition: none; } }
